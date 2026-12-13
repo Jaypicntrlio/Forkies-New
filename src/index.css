@@ -1,0 +1,56 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Barlow Condensed", Impact, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --color-obsidian: #0B0908;
+  --color-charcoal: #14110F;
+  --color-cast-iron: #1D1815;
+  --color-ember: #E85D2A;
+  --color-sear: #FF7438;
+  --color-cheddar: #F2B84B;
+  --color-bone: #F5EFE6;
+  --color-ash: #B8ADA0;
+  --color-coal: #7D7369;
+}
+
+:root {
+  color-scheme: dark;
+  --bg-obsidian: #0B0908;
+  --bg-charcoal: #14110F;
+  --bg-cast-iron: #1D1815;
+  --accent-ember: #E85D2A;
+  --accent-sear: #FF7438;
+  --accent-cheddar: #F2B84B;
+  --text-bone: #F5EFE6;
+  --text-ash: #B8ADA0;
+  --text-coal: #7D7369;
+}
+
+html,
+body {
+  background-color: var(--bg-obsidian);
+  color: var(--text-bone);
+  font-family: var(--font-sans);
+  overflow-x: clip;
+}
+
+/* Subtle dark atmospheric grain for fire-crafted depth */
+.film-grain {
+  background-image: radial-gradient(rgba(245, 239, 230, 0.04) 1px, transparent 0);
+  background-size: 24px 24px;
+}
+
+/* Valid circular radial mask so the pure-black hero studio backdrop dissolves invisibly */
+.hero-burger-mask {
+  mask-image: radial-gradient(circle closest-side at 50% 51%, #000 72%, rgba(0, 0, 0, 0.5) 86%, transparent 99%);
+  -webkit-mask-image: radial-gradient(circle closest-side at 50% 51%, #000 72%, rgba(0, 0, 0, 0.5) 86%, transparent 99%);
+}
+
+/* Outlined editorial giant footer watermark */
+.watermark-outline {
+  -webkit-text-stroke: 1.5px rgba(245, 239, 230, 0.07);
+  color: transparent;
+}
