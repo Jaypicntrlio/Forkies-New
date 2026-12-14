@@ -41,7 +41,7 @@ export function CraftStorySection() {
               />
               <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0B0908]/80 via-transparent to-transparent" />
               <div className="absolute right-5 bottom-4 left-5 flex items-center justify-between font-mono text-[11px] tracking-[0.14em] text-[#F5EFE6]/90 uppercase">
-                <span>ANGUS BEEF RIBEYE STEAK · SEARED TO ORDER</span>
+                <span>ANGUS BEEF RIBEYE STEAK · ₱5.49 / GRAM</span>
                 <span className="rounded bg-[#E85D2A] px-2 py-0.5 font-semibold text-[#0B0908]">
                   BALAGTAS
                 </span>

@@ -11,6 +11,7 @@ import {
   X,
   Phone,
   Sparkles,
+  Scale,
 } from 'lucide-react';
 import {
   FEATURED_DISHES,
@@ -18,6 +19,10 @@ import {
   OFFICIAL_FULL_MENU,
   STEAK_SIDES,
   FORKIES_INFO,
+  RIBEYE_PRICE_PER_GRAM,
+  RIBEYE_PRESET_GRAMS,
+  calcWeightPrice,
+  formatPhp,
   type FullMenuCategory,
 } from '../data/menu';
 
@@ -36,7 +41,15 @@ export function MenuSection({ onAddMenuItem }: MenuSectionProps) {
   const [activeCategory, setActiveCategory] = useState<FullMenuCategory>('Signature Steaks');
   const [addedId, setAddedId] = useState<string | null>(null);
   const [selectedVariants, setSelectedVariants] = useState<Record<string, string>>({});
+  const [ribeyeGramsInput, setRibeyeGramsInput] = useState<string>('250');
   const [sheetModalOpen, setSheetModalOpen] = useState(false);
+
+  const parsedRibeyeGrams = Number(ribeyeGramsInput);
+  const validRibeyeGrams =
+    Number.isFinite(parsedRibeyeGrams) && parsedRibeyeGrams > 0
+      ? Math.min(5000, Math.round(parsedRibeyeGrams))
+      : 0;
+  const ribeyeComputedPrice = calcWeightPrice(validRibeyeGrams, RIBEYE_PRICE_PER_GRAM);
 
   const categoryItems = OFFICIAL_FULL_MENU.filter((item) => item.category === activeCategory);
 
@@ -93,11 +106,29 @@ export function MenuSection({ onAddMenuItem }: MenuSectionProps) {
         {/* 4-Column Featured Visual Dish Grid */}
         <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {FEATURED_DISHES.map((item) => {
+            const isWeighted = typeof item.pricePerGram === 'number';
+            const itemWeightedPrice = isWeighted
+              ? calcWeightPrice(validRibeyeGrams, item.pricePerGram!)
+              : item.price;
             const activeVariant = item.variants?.length
               ? item.variants.find((v) => v.id === selectedVariants[item.id]) ?? item.variants[0]
               : undefined;
-            const addTargetId = activeVariant ? `${item.id}-${activeVariant.id}` : item.id;
-            const addTargetName = activeVariant ? `${item.name} (${activeVariant.label})` : item.name;
+            const displayImage = activeVariant?.image ?? item.image;
+            const displayDescription = activeVariant?.detail ?? item.description;
+            const displayPriceLabel = activeVariant?.priceDisplay ?? item.priceDisplay;
+            const addTargetPrice = isWeighted
+              ? itemWeightedPrice
+              : (activeVariant?.price ?? item.price);
+            const addTargetId = isWeighted
+              ? `${item.id}-${validRibeyeGrams}g`
+              : activeVariant
+                ? `${item.id}-${activeVariant.id}`
+                : item.id;
+            const addTargetName = isWeighted
+              ? `${item.name} (${validRibeyeGrams}g)`
+              : activeVariant
+                ? `${item.name} (${activeVariant.label})`
+                : item.name;
             const isJustAdded = addedId === addTargetId;
             return (
               <article
@@ -105,10 +136,14 @@ export function MenuSection({ onAddMenuItem }: MenuSectionProps) {
                 className="group flex flex-col overflow-hidden rounded-2xl border border-[#F5EFE6]/10 bg-[#14110F] transition-all duration-300 hover:-translate-y-1 hover:border-[#E85D2A]/45 hover:shadow-[0_18px_48px_rgba(0,0,0,0.65)]"
               >
                 <div className="relative aspect-[4/3] overflow-hidden bg-[#0B0908]">
-                  <img
-                    src={item.image}
-                    alt={item.name}
+                  <motion.img
+                    key={displayImage}
+                    src={displayImage}
+                    alt={addTargetName}
                     loading="lazy"
+                    initial={{ opacity: 0.35 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ duration: 0.28 }}
                     className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                   />
                   <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#14110F] via-transparent to-transparent opacity-80" />
@@ -126,6 +161,11 @@ export function MenuSection({ onAddMenuItem }: MenuSectionProps) {
                       </span>
                     )}
                   </div>
+                  {activeVariant && (
+                    <span className="absolute right-3 bottom-3 rounded-full border border-[#E85D2A]/50 bg-[#0B0908]/88 px-2.5 py-0.5 font-mono text-[10px] font-semibold tracking-[0.1em] text-[#F5EFE6] uppercase backdrop-blur-sm">
+                      {activeVariant.shortTag}
+                    </span>
+                  )}
                 </div>
 
                 <div className="flex flex-1 flex-col p-5">
@@ -134,13 +174,62 @@ export function MenuSection({ onAddMenuItem }: MenuSectionProps) {
                       {item.name}
                     </h3>
                     <span className="shrink-0 font-mono text-sm font-semibold text-[#F2B84B]">
-                      {item.priceDisplay}
+                      {displayPriceLabel}
                     </span>
                   </div>
 
                   <p className="mt-2.5 flex-1 text-xs leading-relaxed text-[#B8ADA0]">
-                    {item.description}
+                    {displayDescription}
                   </p>
+
+                  {isWeighted && (
+                    <div className="mt-3 rounded-xl border border-[#F2B84B]/22 bg-[#0B0908]/75 p-2.5">
+                      <div className="flex flex-wrap gap-1">
+                        {RIBEYE_PRESET_GRAMS.slice(0, 4).map((g) => {
+                          const isSelected = validRibeyeGrams === g;
+                          return (
+                            <button
+                              key={g}
+                              type="button"
+                              onClick={() => setRibeyeGramsInput(String(g))}
+                              aria-pressed={isSelected}
+                              className={`cursor-pointer rounded-full px-2 py-0.5 font-mono text-[10px] transition-colors ${
+                                isSelected
+                                  ? 'bg-[#E85D2A] font-semibold text-[#0B0908]'
+                                  : 'border border-[#F5EFE6]/12 bg-[#171310] text-[#B8ADA0] hover:border-[#F2B84B]/45 hover:text-[#F5EFE6]'
+                              }`}
+                            >
+                              {g}g
+                            </button>
+                          );
+                        })}
+                      </div>
+                      <div className="mt-2 flex items-center justify-between gap-2">
+                        <label className="flex items-center gap-1.5 rounded-lg border border-[#F5EFE6]/15 bg-[#14110F] px-2 py-1 focus-within:border-[#F2B84B]">
+                          <input
+                            type="number"
+                            min={50}
+                            max={5000}
+                            step={10}
+                            inputMode="numeric"
+                            value={ribeyeGramsInput}
+                            onChange={(e) => setRibeyeGramsInput(e.target.value)}
+                            aria-label="Ribeye steak weight in grams"
+                            className="w-14 bg-transparent font-mono text-xs font-semibold text-[#F5EFE6] focus:outline-none"
+                          />
+                          <span className="font-mono text-[10px] text-[#7D7369]">g</span>
+                        </label>
+                        <div className="text-right">
+                          <p className="font-mono text-[9px] tracking-wider text-[#7D7369] uppercase">
+                            × ₱{item.pricePerGram?.toFixed(2)}/g
+                          </p>
+                          <p className="font-mono text-xs font-bold text-[#F2B84B]">
+                            {validRibeyeGrams > 0 ? formatPhp(itemWeightedPrice) : 'Enter g'}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  )}
 
                   {item.variants && item.variants.length > 0 && (
                     <div className="mt-3 flex flex-wrap gap-1.5" role="group" aria-label={`Choose ${item.name} style`}>
@@ -173,18 +262,21 @@ export function MenuSection({ onAddMenuItem }: MenuSectionProps) {
                     </span>
                     <button
                       type="button"
+                      disabled={isWeighted && validRibeyeGrams <= 0}
                       onClick={() =>
                         handleAdd({
                           id: addTargetId,
                           name: addTargetName,
-                          price: item.price,
-                          image: item.image,
+                          price: addTargetPrice,
+                          image: displayImage,
                         })
                       }
-                      className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 font-mono text-[11px] font-semibold tracking-wider uppercase transition-all ${
-                        isJustAdded
-                          ? 'bg-[#F2B84B] text-[#0B0908]'
-                          : 'border border-[#F5EFE6]/18 bg-[#1D1815] text-[#F5EFE6] hover:border-[#E85D2A] hover:bg-[#E85D2A] hover:text-[#0B0908]'
+                      className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-mono text-[11px] font-semibold tracking-wider uppercase transition-all ${
+                        isWeighted && validRibeyeGrams <= 0
+                          ? 'cursor-not-allowed border border-[#F5EFE6]/10 bg-[#171310] text-[#7D7369]'
+                          : isJustAdded
+                            ? 'cursor-pointer bg-[#F2B84B] text-[#0B0908]'
+                            : 'cursor-pointer border border-[#F5EFE6]/18 bg-[#1D1815] text-[#F5EFE6] hover:border-[#E85D2A] hover:bg-[#E85D2A] hover:text-[#0B0908]'
                       }`}
                     >
                       {isJustAdded ? (
@@ -275,19 +367,111 @@ export function MenuSection({ onAddMenuItem }: MenuSectionProps) {
                     className="space-y-6"
                   >
                     {activeCategory === 'Signature Steaks' && (
-                      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E85D2A]/35 bg-gradient-to-r from-[#E85D2A]/18 via-[#1A1310] to-[#171310] px-4 py-3.5">
-                        <div className="flex items-center gap-2.5">
-                          <Sparkles className="h-4 w-4 shrink-0 text-[#F2B84B]" />
-                          <p className="text-xs text-[#F5EFE6]">
-                            <strong className="font-semibold text-[#F2B84B] uppercase">
-                              Premium Steak Cuts:
-                            </strong>{' '}
-                            Ask our staff for today&apos;s available premium steak cuts.
-                          </p>
+                      <div className="rounded-2xl border border-[#E85D2A]/40 bg-gradient-to-br from-[#E85D2A]/16 via-[#1A1310] to-[#14110F] p-4 sm:p-5">
+                        <div className="flex flex-wrap items-start justify-between gap-3">
+                          <div className="flex items-start gap-2.5">
+                            <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#E85D2A]/20 text-[#F2B84B]">
+                              <Scale className="h-4 w-4" />
+                            </div>
+                            <div>
+                              <div className="flex flex-wrap items-center gap-2">
+                                <h4 className="font-display text-2xl leading-none font-bold tracking-wide text-[#F5EFE6] uppercase">
+                                  Angus Ribeye Steak
+                                </h4>
+                                <span className="inline-flex items-center gap-1 rounded-full border border-[#F2B84B]/40 bg-[#0B0908]/75 px-2.5 py-0.5 font-mono text-[10px] font-semibold tracking-wider text-[#F2B84B] uppercase">
+                                  <Sparkles className="h-2.5 w-2.5" />
+                                  ₱{RIBEYE_PRICE_PER_GRAM.toFixed(2)} / gram
+                                </span>
+                              </div>
+                              <p className="mt-1 text-xs text-[#B8ADA0]">
+                                Priced by exact slab weight (<span className="font-mono text-[#F5EFE6]">grams × ₱{RIBEYE_PRICE_PER_GRAM.toFixed(2)}</span>). Ask our Balagtas staff for today&apos;s available cuts.
+                              </p>
+                            </div>
+                          </div>
                         </div>
-                        <span className="font-mono text-[10px] tracking-[0.14em] text-[#B8ADA0] uppercase">
-                          Pick-Up &amp; Delivery
-                        </span>
+
+                        <div className="mt-4 flex flex-col gap-3 border-t border-[#F5EFE6]/10 pt-3.5 sm:flex-row sm:items-center sm:justify-between">
+                          <div className="flex flex-wrap items-center gap-2">
+                            {RIBEYE_PRESET_GRAMS.map((g) => {
+                              const isSelected = validRibeyeGrams === g;
+                              return (
+                                <button
+                                  key={g}
+                                  type="button"
+                                  onClick={() => setRibeyeGramsInput(String(g))}
+                                  aria-pressed={isSelected}
+                                  className={`cursor-pointer rounded-full px-3 py-1 font-mono text-[11px] transition-colors ${
+                                    isSelected
+                                      ? 'bg-[#E85D2A] font-semibold text-[#0B0908]'
+                                      : 'border border-[#F5EFE6]/15 bg-[#0B0908]/70 text-[#B8ADA0] hover:border-[#F2B84B]/50 hover:text-[#F5EFE6]'
+                                  }`}
+                                >
+                                  {g}g
+                                </button>
+                              );
+                            })}
+                            <label className="inline-flex items-center gap-1.5 rounded-lg border border-[#F5EFE6]/20 bg-[#0B0908]/85 px-2.5 py-1 focus-within:border-[#F2B84B]">
+                              <input
+                                type="number"
+                                min={50}
+                                max={5000}
+                                step={10}
+                                inputMode="numeric"
+                                value={ribeyeGramsInput}
+                                onChange={(e) => setRibeyeGramsInput(e.target.value)}
+                                aria-label="Custom ribeye weight in grams"
+                                className="w-16 bg-transparent font-mono text-xs font-semibold text-[#F5EFE6] focus:outline-none"
+                              />
+                              <span className="font-mono text-[10px] tracking-wider text-[#7D7369] uppercase">
+                                grams
+                              </span>
+                            </label>
+                          </div>
+
+                          <div className="flex items-center justify-between gap-3 sm:justify-end">
+                            <div className="text-left sm:text-right">
+                              <p className="font-mono text-[10px] text-[#B8ADA0]">
+                                {validRibeyeGrams > 0
+                                  ? `${validRibeyeGrams}g × ₱${RIBEYE_PRICE_PER_GRAM.toFixed(2)}`
+                                  : 'Enter weight in grams'}
+                              </p>
+                              <p className="font-mono text-base font-bold text-[#F2B84B]">
+                                {validRibeyeGrams > 0 ? formatPhp(ribeyeComputedPrice) : '—'}
+                              </p>
+                            </div>
+                            <button
+                              type="button"
+                              disabled={validRibeyeGrams <= 0}
+                              onClick={() =>
+                                handleAdd({
+                                  id: `angus-ribeye-steak-${validRibeyeGrams}g`,
+                                  name: `Angus Ribeye Steak (${validRibeyeGrams}g)`,
+                                  price: ribeyeComputedPrice,
+                                  image: '/assets/images/angus-ribeye-steak.jpg?v=2',
+                                })
+                              }
+                              className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 font-mono text-[11px] font-semibold tracking-wider uppercase transition-all ${
+                                validRibeyeGrams <= 0
+                                  ? 'cursor-not-allowed border border-[#F5EFE6]/10 bg-[#171310] text-[#7D7369]'
+                                  : addedId === `angus-ribeye-steak-${validRibeyeGrams}g`
+                                    ? 'cursor-pointer bg-[#F2B84B] text-[#0B0908]'
+                                    : 'cursor-pointer bg-[#E85D2A] text-[#0B0908] hover:bg-[#FF7438]'
+                              }`}
+                            >
+                              {addedId === `angus-ribeye-steak-${validRibeyeGrams}g` ? (
+                                <>
+                                  <Check className="h-3.5 w-3.5" />
+                                  <span>Added</span>
+                                </>
+                              ) : (
+                                <>
+                                  <Plus className="h-3.5 w-3.5" />
+                                  <span>Add {validRibeyeGrams > 0 ? `${validRibeyeGrams}g` : ''}</span>
+                                </>
+                              )}
+                            </button>
+                          </div>
+                        </div>
                       </div>
                     )}
 
@@ -302,6 +486,72 @@ export function MenuSection({ onAddMenuItem }: MenuSectionProps) {
                         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                           {items.map((item) => {
                             const isJustAdded = addedId === item.id;
+                            if (item.showThumb && item.image) {
+                              return (
+                                <div
+                                  key={item.id}
+                                  className="overflow-hidden rounded-xl border border-[#F5EFE6]/12 bg-[#171310] transition-colors hover:border-[#E85D2A]/45"
+                                >
+                                  <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#0B0908]">
+                                    <img
+                                      src={item.image}
+                                      alt={item.name}
+                                      loading="lazy"
+                                      className="h-full w-full object-cover"
+                                    />
+                                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#171310]/85 via-transparent to-transparent" />
+                                  </div>
+                                  <div className="flex items-start justify-between gap-3 px-4 py-3.5">
+                                    <div className="min-w-0 flex-1">
+                                      <div className="flex items-center gap-1.5">
+                                        {item.bestseller && (
+                                          <Star
+                                            className="h-3.5 w-3.5 shrink-0 fill-[#F2B84B] text-[#F2B84B]"
+                                            aria-label="House Bestseller"
+                                          />
+                                        )}
+                                        <p className="text-sm leading-snug font-semibold text-[#F5EFE6]">
+                                          {item.name}
+                                        </p>
+                                      </div>
+                                      {item.note && (
+                                        <p className="mt-1 text-[11px] leading-relaxed text-[#B8ADA0]">
+                                          {item.note}
+                                        </p>
+                                      )}
+                                    </div>
+                                    <div className="flex shrink-0 items-center gap-2.5">
+                                      <span className="font-mono text-xs font-semibold text-[#F2B84B]">
+                                        {item.priceDisplay}
+                                      </span>
+                                      <button
+                                        type="button"
+                                        onClick={() =>
+                                          handleAdd({
+                                            id: item.id,
+                                            name: item.name,
+                                            price: item.price,
+                                            image: item.image || '/assets/images/hero-angus-burger.jpg?v=2',
+                                          })
+                                        }
+                                        aria-label={`Add ${item.name} to Order Tray`}
+                                        className={`inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg transition-all ${
+                                          isJustAdded
+                                            ? 'bg-[#F2B84B] text-[#0B0908]'
+                                            : 'border border-[#F5EFE6]/16 bg-[#0B0908] text-[#F5EFE6] hover:border-[#E85D2A] hover:bg-[#E85D2A] hover:text-[#0B0908]'
+                                        }`}
+                                      >
+                                        {isJustAdded ? (
+                                          <Check className="h-3.5 w-3.5" />
+                                        ) : (
+                                          <Plus className="h-3.5 w-3.5" />
+                                        )}
+                                      </button>
+                                    </div>
+                                  </div>
+                                </div>
+                              );
+                            }
                             return (
                               <div
                                 key={item.id}

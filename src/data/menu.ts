@@ -47,6 +47,17 @@ export interface OfficialMenuItem {
   spicy?: boolean;
   note?: string;
   image?: string;
+  showThumb?: boolean;
+}
+
+export interface FeaturedMenuVariant {
+  id: string;
+  label: string;
+  shortTag: string;
+  detail: string;
+  image: string;
+  price?: number;
+  priceDisplay?: string;
 }
 
 export interface FeaturedMenuItem {
@@ -55,11 +66,30 @@ export interface FeaturedMenuItem {
   category: string;
   price: number;
   priceDisplay: string;
+  pricePerGram?: number;
+  defaultGrams?: number;
   description: string;
   image: string;
   badge?: string;
   spicy?: boolean;
-  variants?: { id: string; label: string }[];
+  variants?: FeaturedMenuVariant[];
+}
+
+export const RIBEYE_PRICE_PER_GRAM = 5.49;
+export const RIBEYE_PRESET_GRAMS = [200, 250, 300, 350, 400] as const;
+
+export function calcWeightPrice(grams: number, pricePerGram: number): number {
+  if (!Number.isFinite(grams) || grams <= 0) return 0;
+  return Math.round(grams * pricePerGram * 100) / 100;
+}
+
+export function formatPhp(amount: number): string {
+  const rounded = Math.round(amount * 100) / 100;
+  const hasCents = Math.abs(rounded - Math.trunc(rounded)) > 0.001;
+  return `₱${rounded.toLocaleString('en-PH', {
+    minimumFractionDigits: hasCents ? 2 : 0,
+    maximumFractionDigits: hasCents ? 2 : 0,
+  })}`;
 }
 
 export const FORKIES_INFO = {
@@ -244,14 +274,16 @@ export const FEATURED_DISHES: FeaturedMenuItem[] = [
     image: '/assets/images/surf-n-turf-burger.jpg',
   },
   {
-    id: 'wagyu-steak-plate',
-    name: 'Wagyu Steak Plate',
+    id: 'angus-ribeye-steak',
+    name: 'Angus Ribeye Steak',
     category: 'Signature Steaks',
-    price: 599,
-    priceDisplay: '₱599 / ₱999',
-    badge: 'Signature Cut',
+    price: calcWeightPrice(250, RIBEYE_PRICE_PER_GRAM),
+    priceDisplay: '₱5.49 / g',
+    pricePerGram: RIBEYE_PRICE_PER_GRAM,
+    defaultGrams: 250,
+    badge: '₱5.49 / Gram',
     description:
-      'Rich marbled Wagyu & Angus Ribeye seared to your doneness—ask our Balagtas staff for today’s available premium steak cuts and sides.',
+      'Marbled Angus Ribeye seared to your doneness with garlic butter, fries & gravy—priced by weight (grams × ₱5.49).',
     image: '/assets/images/angus-ribeye-steak.jpg?v=2',
   },
   {
@@ -270,15 +302,33 @@ export const FEATURED_DISHES: FeaturedMenuItem[] = [
     id: 'braised-beef-noodles',
     name: 'Braised Beef Noodles',
     category: 'Pasta & Noodles',
-    price: 349,
-    priceDisplay: '₱349',
+    price: 209,
+    priceDisplay: '₱209 / ₱349',
     badge: 'New · Small / Big',
     description:
-      'Tender slow-braised beef in aromatic chili-kissed amber broth with bok choy, scallions & your choice of Small (thin) or Big (wide flat) noodles.',
-    image: '/assets/images/braised-beef-noodles.jpg?v=2',
+      'Solo-sized bowl of slow-braised beef, our signature noodles, bok choy & scallions in rich chili-kissed amber broth.',
+    image: '/assets/images/braised-beef-noodles-small.jpg?v=3',
     variants: [
-      { id: 'small', label: 'Small Noodles' },
-      { id: 'big', label: 'Big Noodles' },
+      {
+        id: 'small',
+        label: 'Small Bowl',
+        shortTag: 'Small Bowl',
+        detail:
+          'Solo-sized bowl of slow-braised beef, our signature noodles, bok choy & scallions in rich chili-kissed amber broth.',
+        image: '/assets/images/braised-beef-noodles-small.jpg?v=3',
+        price: 209,
+        priceDisplay: '₱209',
+      },
+      {
+        id: 'big',
+        label: 'Big Bowl',
+        shortTag: 'Big Bowl',
+        detail:
+          'Hearty full-size bowl of slow-braised beef, our signature noodles, bok choy & scallions in rich chili-kissed amber broth.',
+        image: '/assets/images/braised-beef-noodles-big.jpg?v=3',
+        price: 349,
+        priceDisplay: '₱349',
+      },
     ],
   },
   {
@@ -304,15 +354,15 @@ export const FEATURED_DISHES: FeaturedMenuItem[] = [
     image: '/assets/images/burrito-angus-cut.jpg',
   },
   {
-    id: 'sweet-sour-chicken',
-    name: 'Sweet & Sour Chicken',
-    category: 'Everyday Favorites',
-    price: 219,
-    priceDisplay: '₱219',
+    id: 'boneless-fried-chicken',
+    name: 'Boneless Fried Chicken',
+    category: 'Rice Plates',
+    price: 348,
+    priceDisplay: '₱348',
     badge: 'With Rice · Bestseller',
     description:
-      'Crisp glazed chicken served over warm steamed rice—part of our ₱169–₱219 Everyday Favorites lineup.',
-    image: '/assets/images/rice-meal-chicken-strips.jpg',
+      'Extra-crispy herb-dusted boneless fried chicken fillet served hot with steamed white rice, creamy coleslaw & house gravy.',
+    image: '/assets/images/boneless-fried-chicken.jpg',
   },
 ];
 
@@ -380,7 +430,7 @@ export const OFFICIAL_FULL_MENU: OfficialMenuItem[] = [
   // RICE PLATES
   { id: 'bacon-bagnet', name: 'Bacon Bagnet', category: 'Rice Plates', price: 299, priceDisplay: '₱299', bestseller: true, image: '/assets/images/rice-meal-chicken-strips.jpg' },
   { id: 'lechon-kawali', name: 'Lechon Kawali', category: 'Rice Plates', price: 299, priceDisplay: '₱299', image: '/assets/images/rice-meal-chicken-strips.jpg' },
-  { id: 'boneless-fried-chicken', name: 'Boneless Fried Chicken', category: 'Rice Plates', price: 348, priceDisplay: '₱348', bestseller: true, image: '/assets/images/rice-meal-chicken-strips.jpg' },
+  { id: 'boneless-fried-chicken', name: 'Boneless Fried Chicken', category: 'Rice Plates', price: 348, priceDisplay: '₱348', bestseller: true, note: 'Served with steamed rice, creamy coleslaw & house gravy', image: '/assets/images/boneless-fried-chicken.jpg' },
   { id: 'grilled-liempo', name: 'Grilled Liempo', category: 'Rice Plates', price: 327, priceDisplay: '₱327', image: '/assets/images/craft-heavy-pan-sear.jpg' },
   { id: 'crispy-kare-kare', name: 'Crispy Kare-Kare', category: 'Rice Plates', price: 335, priceDisplay: '₱335', bestseller: true, image: '/assets/images/rice-meal-chicken-strips.jpg' },
   { id: 'crispy-binagoongan', name: 'Crispy Binagoongan', category: 'Rice Plates', price: 314, priceDisplay: '₱314', bestseller: true, image: '/assets/images/rice-meal-chicken-strips.jpg' },
@@ -398,8 +448,8 @@ export const OFFICIAL_FULL_MENU: OfficialMenuItem[] = [
   { id: 'pork-bistek', name: 'Pork Bistek', category: 'Everyday Favorites', price: 189, priceDisplay: '₱189', note: 'Served with Rice', image: '/assets/images/craft-heavy-pan-sear.jpg' },
 
   // PASTA & NOODLES
-  { id: 'braised-beef-noodles-small', name: 'Braised Beef Noodles (Small Noodles)', category: 'Pasta & Noodles', subGroup: 'Braised Beef Noodles', price: 349, priceDisplay: '₱349', bestseller: true, note: 'New · Tender braised beef, rich chili broth, bok choy & scallions w/ thin noodles', image: '/assets/images/braised-beef-noodles.jpg?v=2' },
-  { id: 'braised-beef-noodles-big', name: 'Braised Beef Noodles (Big Noodles)', category: 'Pasta & Noodles', subGroup: 'Braised Beef Noodles', price: 349, priceDisplay: '₱349', bestseller: true, note: 'New · Tender braised beef, rich chili broth, bok choy & scallions w/ wide flat ribbon noodles', image: '/assets/images/braised-beef-noodles.jpg?v=2' },
+  { id: 'braised-beef-noodles-small', name: 'Braised Beef Noodles (Small Bowl)', category: 'Pasta & Noodles', subGroup: 'Braised Beef Noodles', price: 209, priceDisplay: '₱209', bestseller: true, note: 'Solo-sized bowl · slow-braised beef, signature noodles, rich chili broth, bok choy & scallions', image: '/assets/images/braised-beef-noodles-small.jpg?v=3', showThumb: true },
+  { id: 'braised-beef-noodles-big', name: 'Braised Beef Noodles (Big Bowl)', category: 'Pasta & Noodles', subGroup: 'Braised Beef Noodles', price: 349, priceDisplay: '₱349', bestseller: true, note: 'Hearty full-size bowl · slow-braised beef, signature noodles, rich chili broth, bok choy & scallions', image: '/assets/images/braised-beef-noodles-big.jpg?v=3', showThumb: true },
   { id: 'spaghetti-meatballs', name: 'Spaghetti w/ Meatballs', category: 'Pasta & Noodles', subGroup: 'Pasta', price: 249, priceDisplay: '₱249', image: '/assets/images/craft-heavy-pan-sear.jpg' },
   { id: 'creamy-carbonara', name: 'Creamy Carbonara', category: 'Pasta & Noodles', subGroup: 'Pasta', price: 315, priceDisplay: '₱315', image: '/assets/images/wings-salted-egg-garlic.jpg' },
   { id: 'chicken-alfredo', name: 'Chicken Alfredo', category: 'Pasta & Noodles', subGroup: 'Pasta', price: 306, priceDisplay: '₱306', bestseller: true, image: '/assets/images/wings-salted-egg-garlic.jpg' },
@@ -468,9 +518,11 @@ export interface CustomerFeedback {
 export const FEEDBACK_DISH_OPTIONS: { label: string; tag: FeedbackTag }[] = [
   { label: 'Premium Cheese Burger (₱358)', tag: 'Burgers' },
   { label: 'Surf N Turf Burger (₱469)', tag: 'Burgers' },
-  { label: 'Braised Beef Noodles (Small / Big · ₱349)', tag: 'Dine-In' },
+  { label: 'Braised Beef Noodles (₱209 / ₱349)', tag: 'Dine-In' },
   { label: 'Chicken Wings (6pcs · ₱348)', tag: 'Wings' },
+  { label: 'Angus Ribeye Steak (₱5.49 / g)', tag: 'Steaks' },
   { label: 'Wagyu / Brazilian Steak Plate', tag: 'Steaks' },
+  { label: 'Boneless Fried Chicken (₱348)', tag: 'Rice Plates' },
   { label: 'Bacon Bagnet / Rice Plates', tag: 'Rice Plates' },
   { label: 'Steak Breakfast Burrito (₱399)', tag: 'Burgers' },
   { label: 'Pan-Seared Dumplings (₱189)', tag: 'Dine-In' },

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Plus, Minus, Trash2, Copy, Check, ExternalLink, ShoppingBag, Phone } from 'lucide-react';
-import { FORKIES_INFO } from '../data/menu';
+import { FORKIES_INFO, formatPhp } from '../data/menu';
 import type { TrayItem } from '../App';
 
 interface OrderTrayDrawerProps {
@@ -27,8 +27,8 @@ export function OrderTrayDrawer({
   const handleCopySummary = async () => {
     const lines = [
       "FORKIE'S BATANGAS CITY — ORDER TRAY",
-      ...items.map((item) => `• ${item.quantity}x ${item.name} (₱${item.price * item.quantity})`),
-      `Estimated Subtotal: ₱${subtotal}`,
+      ...items.map((item) => `• ${item.quantity}x ${item.name} (${formatPhp(item.price * item.quantity)})`),
+      `Estimated Subtotal: ${formatPhp(subtotal)}`,
       `Direct Orders / Reservations: ${FORKIES_INFO.phone}`,
       `Branch: ${FORKIES_INFO.addressLine1}, ${FORKIES_INFO.addressLine2}`,
     ];
@@ -126,7 +126,7 @@ export function OrderTrayDrawer({
                           {item.name}
                         </h4>
                         <p className="mt-0.5 font-mono text-xs text-[#F2B84B]">
-                          ₱{item.price * item.quantity}
+                          {formatPhp(item.price * item.quantity)}
                         </p>
                       </div>
 
@@ -173,7 +173,9 @@ export function OrderTrayDrawer({
                   <span className="font-mono text-xs tracking-[0.14em] text-[#B8ADA0] uppercase">
                     Est. Subtotal
                   </span>
-                  <span className="font-mono text-xl font-bold text-[#F2B84B]">₱{subtotal}</span>
+                  <span className="font-mono text-xl font-bold text-[#F2B84B]">
+                    {formatPhp(subtotal)}
+                  </span>
                 </div>
               )}
 
