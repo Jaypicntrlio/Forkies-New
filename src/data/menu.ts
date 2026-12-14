@@ -29,7 +29,7 @@ export type FullMenuCategory =
   | 'Appetizers'
   | 'Rice Plates'
   | 'Everyday Favorites'
-  | 'Pasta'
+  | 'Pasta & Noodles'
   | 'Seafood'
   | 'Salad & Wrap'
   | 'Breakfast & Brunch'
@@ -59,6 +59,7 @@ export interface FeaturedMenuItem {
   image: string;
   badge?: string;
   spicy?: boolean;
+  variants?: { id: string; label: string }[];
 }
 
 export const FORKIES_INFO = {
@@ -232,6 +233,17 @@ export const FEATURED_DISHES: FeaturedMenuItem[] = [
     image: '/assets/images/hero-angus-burger.jpg?v=2',
   },
   {
+    id: 'surf-n-turf-burger',
+    name: 'Surf N Turf Burger',
+    category: 'Burgers & Sandwiches',
+    price: 469,
+    priceDisplay: '₱469',
+    badge: 'New',
+    description:
+      "Heavy-pan seared Angus patty and plump seasoned shrimp over crisp lettuce, white onion, 2 cucumber slices, fresh diced pico & Forkie's house burger dressing.",
+    image: '/assets/images/surf-n-turf-burger.jpg',
+  },
+  {
     id: 'wagyu-steak-plate',
     name: 'Wagyu Steak Plate',
     category: 'Signature Steaks',
@@ -255,15 +267,19 @@ export const FEATURED_DISHES: FeaturedMenuItem[] = [
     image: '/assets/images/wings-honey-sriracha.jpg',
   },
   {
-    id: 'steak-breakfast-burrito',
-    name: 'Steak Breakfast Burrito',
-    category: 'Salad & Wrap',
-    price: 399,
-    priceDisplay: '₱399',
-    badge: 'Bestseller',
+    id: 'braised-beef-noodles',
+    name: 'Braised Beef Noodles',
+    category: 'Pasta & Noodles',
+    price: 349,
+    priceDisplay: '₱349',
+    badge: 'New · Small / Big',
     description:
-      'Grilled tortilla loaded with seared steak, melted cheese, savory rice, and all-day breakfast comfort.',
-    image: '/assets/images/burrito-angus-cut.jpg',
+      'Tender slow-braised beef in aromatic chili-kissed amber broth with bok choy, scallions & your choice of Small (thin) or Big (wide flat) noodles.',
+    image: '/assets/images/braised-beef-noodles.jpg?v=2',
+    variants: [
+      { id: 'small', label: 'Small Noodles' },
+      { id: 'big', label: 'Big Noodles' },
+    ],
   },
   {
     id: 'pan-seared-dumplings',
@@ -277,15 +293,15 @@ export const FEATURED_DISHES: FeaturedMenuItem[] = [
     image: '/assets/images/pan-seared-dumplings.jpg',
   },
   {
-    id: 'chicken-fingers-chips',
-    name: 'Chicken Fingers & Chips',
-    category: 'Appetizers · Sharing',
-    price: 350,
-    priceDisplay: '₱350',
+    id: 'steak-breakfast-burrito',
+    name: 'Steak Breakfast Burrito',
+    category: 'Salad & Wrap',
+    price: 399,
+    priceDisplay: '₱399',
     badge: 'Bestseller',
     description:
-      'Extra-crispy golden chicken tenders served hot with seasoned chips and house dipping sauce.',
-    image: '/assets/images/rice-meal-chicken-strips.jpg',
+      'Grilled tortilla loaded with seared steak, melted cheese, savory rice, and all-day breakfast comfort.',
+    image: '/assets/images/burrito-angus-cut.jpg',
   },
   {
     id: 'sweet-sour-chicken',
@@ -298,17 +314,6 @@ export const FEATURED_DISHES: FeaturedMenuItem[] = [
       'Crisp glazed chicken served over warm steamed rice—part of our ₱169–₱219 Everyday Favorites lineup.',
     image: '/assets/images/rice-meal-chicken-strips.jpg',
   },
-  {
-    id: 'forkies-burrito',
-    name: "Forkie's Burrito",
-    category: 'Salad & Wrap',
-    price: 354,
-    priceDisplay: '₱354',
-    badge: 'Chicken or Beef',
-    description:
-      'Toasted flour tortilla stuffed generously with your choice of seasoned chicken or seared beef and melted cheese.',
-    image: '/assets/images/burrito-angus-cut.jpg',
-  },
 ];
 
 export const FULL_MENU_CATEGORIES: FullMenuCategory[] = [
@@ -317,7 +322,7 @@ export const FULL_MENU_CATEGORIES: FullMenuCategory[] = [
   'Appetizers',
   'Rice Plates',
   'Everyday Favorites',
-  'Pasta',
+  'Pasta & Noodles',
   'Seafood',
   'Salad & Wrap',
   'Breakfast & Brunch',
@@ -344,6 +349,7 @@ export const OFFICIAL_FULL_MENU: OfficialMenuItem[] = [
 
   // BURGERS & SANDWICHES
   { id: 'premium-cheese-burger', name: 'Premium Cheese Burger', category: 'Burgers & Sandwiches', price: 358, priceDisplay: '₱358', bestseller: true, image: '/assets/images/hero-angus-burger.jpg?v=2' },
+  { id: 'surf-n-turf-burger', name: 'Surf N Turf Burger', category: 'Burgers & Sandwiches', price: 469, priceDisplay: '₱469', bestseller: true, note: 'New · Angus patty, seasoned shrimp, crisp lettuce, white onion, 2 cucumber slices, diced pico & house burger dressing', image: '/assets/images/surf-n-turf-burger.jpg' },
   { id: 'premium-bacon-cheese-burger', name: 'Premium Bacon Cheese Burger', category: 'Burgers & Sandwiches', price: 418, priceDisplay: '₱418', image: '/assets/images/hero-angus-burger.jpg?v=2' },
   { id: 'premium-chili-carne-burger', name: 'Premium Chili Carne Burger', category: 'Burgers & Sandwiches', price: 443, priceDisplay: '₱443', image: '/assets/images/hero-angus-burger.jpg?v=2' },
   { id: 'forkies-cheesesteak-sandwich', name: "Forkie's Cheesesteak Sandwich", category: 'Burgers & Sandwiches', price: 379, priceDisplay: '₱379', bestseller: true, image: '/assets/images/hero-angus-burger.jpg?v=2' },
@@ -391,14 +397,16 @@ export const OFFICIAL_FULL_MENU: OfficialMenuItem[] = [
   { id: 'crispy-breaded-pork', name: 'Crispy Breaded Pork', category: 'Everyday Favorites', price: 179, priceDisplay: '₱179', note: 'Served with Rice', image: '/assets/images/rice-meal-chicken-strips.jpg' },
   { id: 'pork-bistek', name: 'Pork Bistek', category: 'Everyday Favorites', price: 189, priceDisplay: '₱189', note: 'Served with Rice', image: '/assets/images/craft-heavy-pan-sear.jpg' },
 
-  // PASTA
-  { id: 'spaghetti-meatballs', name: 'Spaghetti w/ Meatballs', category: 'Pasta', price: 249, priceDisplay: '₱249', image: '/assets/images/craft-heavy-pan-sear.jpg' },
-  { id: 'creamy-carbonara', name: 'Creamy Carbonara', category: 'Pasta', price: 315, priceDisplay: '₱315', image: '/assets/images/wings-salted-egg-garlic.jpg' },
-  { id: 'chicken-alfredo', name: 'Chicken Alfredo', category: 'Pasta', price: 306, priceDisplay: '₱306', bestseller: true, image: '/assets/images/wings-salted-egg-garlic.jpg' },
-  { id: 'aglio-e-olio', name: 'Aglio e Olio', category: 'Pasta', price: 206, priceDisplay: '₱206', image: '/assets/images/wings-salted-egg-garlic.jpg' },
-  { id: 'lasagna', name: 'Lasagna', category: 'Pasta', price: 372, priceDisplay: '₱372', bestseller: true, image: '/assets/images/craft-heavy-pan-sear.jpg' },
-  { id: 'creamy-pesto', name: 'Creamy Pesto', category: 'Pasta', price: 315, priceDisplay: '₱315', image: '/assets/images/wings-salted-egg-garlic.jpg' },
-  { id: 'creamy-salted-egg-pasta-shrimp', name: 'Creamy Salted Egg Pasta w/ Shrimp', category: 'Pasta', price: 308, priceDisplay: '₱308', image: '/assets/images/wings-salted-egg-garlic.jpg' },
+  // PASTA & NOODLES
+  { id: 'braised-beef-noodles-small', name: 'Braised Beef Noodles (Small Noodles)', category: 'Pasta & Noodles', subGroup: 'Braised Beef Noodles', price: 349, priceDisplay: '₱349', bestseller: true, note: 'New · Tender braised beef, rich chili broth, bok choy & scallions w/ thin noodles', image: '/assets/images/braised-beef-noodles.jpg?v=2' },
+  { id: 'braised-beef-noodles-big', name: 'Braised Beef Noodles (Big Noodles)', category: 'Pasta & Noodles', subGroup: 'Braised Beef Noodles', price: 349, priceDisplay: '₱349', bestseller: true, note: 'New · Tender braised beef, rich chili broth, bok choy & scallions w/ wide flat ribbon noodles', image: '/assets/images/braised-beef-noodles.jpg?v=2' },
+  { id: 'spaghetti-meatballs', name: 'Spaghetti w/ Meatballs', category: 'Pasta & Noodles', subGroup: 'Pasta', price: 249, priceDisplay: '₱249', image: '/assets/images/craft-heavy-pan-sear.jpg' },
+  { id: 'creamy-carbonara', name: 'Creamy Carbonara', category: 'Pasta & Noodles', subGroup: 'Pasta', price: 315, priceDisplay: '₱315', image: '/assets/images/wings-salted-egg-garlic.jpg' },
+  { id: 'chicken-alfredo', name: 'Chicken Alfredo', category: 'Pasta & Noodles', subGroup: 'Pasta', price: 306, priceDisplay: '₱306', bestseller: true, image: '/assets/images/wings-salted-egg-garlic.jpg' },
+  { id: 'aglio-e-olio', name: 'Aglio e Olio', category: 'Pasta & Noodles', subGroup: 'Pasta', price: 206, priceDisplay: '₱206', image: '/assets/images/wings-salted-egg-garlic.jpg' },
+  { id: 'lasagna', name: 'Lasagna', category: 'Pasta & Noodles', subGroup: 'Pasta', price: 372, priceDisplay: '₱372', bestseller: true, image: '/assets/images/craft-heavy-pan-sear.jpg' },
+  { id: 'creamy-pesto', name: 'Creamy Pesto', category: 'Pasta & Noodles', subGroup: 'Pasta', price: 315, priceDisplay: '₱315', image: '/assets/images/wings-salted-egg-garlic.jpg' },
+  { id: 'creamy-salted-egg-pasta-shrimp', name: 'Creamy Salted Egg Pasta w/ Shrimp', category: 'Pasta & Noodles', subGroup: 'Pasta', price: 308, priceDisplay: '₱308', image: '/assets/images/wings-salted-egg-garlic.jpg' },
 
   // SEAFOOD
   { id: 'sinigang-na-hipon', name: 'Sinigang na Hipon', category: 'Seafood', price: 429, priceDisplay: '₱429', image: '/assets/images/wings-salted-egg-garlic.jpg' },
@@ -459,6 +467,8 @@ export interface CustomerFeedback {
 
 export const FEEDBACK_DISH_OPTIONS: { label: string; tag: FeedbackTag }[] = [
   { label: 'Premium Cheese Burger (₱358)', tag: 'Burgers' },
+  { label: 'Surf N Turf Burger (₱469)', tag: 'Burgers' },
+  { label: 'Braised Beef Noodles (Small / Big · ₱349)', tag: 'Dine-In' },
   { label: 'Chicken Wings (6pcs · ₱348)', tag: 'Wings' },
   { label: 'Wagyu / Brazilian Steak Plate', tag: 'Steaks' },
   { label: 'Bacon Bagnet / Rice Plates', tag: 'Rice Plates' },

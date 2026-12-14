@@ -35,6 +35,7 @@ interface MenuSectionProps {
 export function MenuSection({ onAddMenuItem }: MenuSectionProps) {
   const [activeCategory, setActiveCategory] = useState<FullMenuCategory>('Signature Steaks');
   const [addedId, setAddedId] = useState<string | null>(null);
+  const [selectedVariants, setSelectedVariants] = useState<Record<string, string>>({});
   const [sheetModalOpen, setSheetModalOpen] = useState(false);
 
   const categoryItems = OFFICIAL_FULL_MENU.filter((item) => item.category === activeCategory);
@@ -92,7 +93,12 @@ export function MenuSection({ onAddMenuItem }: MenuSectionProps) {
         {/* 4-Column Featured Visual Dish Grid */}
         <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {FEATURED_DISHES.map((item) => {
-            const isJustAdded = addedId === item.id;
+            const activeVariant = item.variants?.length
+              ? item.variants.find((v) => v.id === selectedVariants[item.id]) ?? item.variants[0]
+              : undefined;
+            const addTargetId = activeVariant ? `${item.id}-${activeVariant.id}` : item.id;
+            const addTargetName = activeVariant ? `${item.name} (${activeVariant.label})` : item.name;
+            const isJustAdded = addedId === addTargetId;
             return (
               <article
                 key={item.id}
@@ -136,6 +142,31 @@ export function MenuSection({ onAddMenuItem }: MenuSectionProps) {
                     {item.description}
                   </p>
 
+                  {item.variants && item.variants.length > 0 && (
+                    <div className="mt-3 flex flex-wrap gap-1.5" role="group" aria-label={`Choose ${item.name} style`}>
+                      {item.variants.map((variant) => {
+                        const isSelected = activeVariant?.id === variant.id;
+                        return (
+                          <button
+                            key={variant.id}
+                            type="button"
+                            onClick={() =>
+                              setSelectedVariants((prev) => ({ ...prev, [item.id]: variant.id }))
+                            }
+                            aria-pressed={isSelected}
+                            className={`cursor-pointer rounded-full px-2.5 py-1 font-mono text-[10px] tracking-[0.06em] uppercase transition-colors ${
+                              isSelected
+                                ? 'bg-[#E85D2A] font-semibold text-[#0B0908]'
+                                : 'border border-[#F5EFE6]/14 bg-[#1D1815] text-[#B8ADA0] hover:border-[#F2B84B]/45 hover:text-[#F5EFE6]'
+                            }`}
+                          >
+                            {variant.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+
                   <div className="mt-5 flex items-center justify-between border-t border-[#F5EFE6]/8 pt-4">
                     <span className="font-mono text-[10px] tracking-[0.12em] text-[#7D7369] uppercase">
                       {item.category}
@@ -144,8 +175,8 @@ export function MenuSection({ onAddMenuItem }: MenuSectionProps) {
                       type="button"
                       onClick={() =>
                         handleAdd({
-                          id: item.id,
-                          name: item.name,
+                          id: addTargetId,
+                          name: addTargetName,
                           price: item.price,
                           image: item.image,
                         })
