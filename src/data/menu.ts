@@ -126,7 +126,7 @@ export const HERO_BURGER_LAYERS: BurgerLayerHotspot[] = [
     id: 'onions',
     label: 'Caramelized Onions',
     shortLabel: 'Onions',
-    detail: 'Slow-browned sweet onions paired with crisp lettuce, cucumber, and fresh tomato.',
+    detail: 'Slow-browned sweet onions paired with crisp lettuce and fresh cucumber.',
     dotX: 35,
     dotY: 47,
     side: 'left',
@@ -229,7 +229,7 @@ export const FEATURED_DISHES: FeaturedMenuItem[] = [
     badge: 'Bestseller',
     description:
       "Fresh-ground heavy-pan Angus patty, melted American cheese, caramelized onions, crisp veggies & Forkie's signature dressing.",
-    image: '/assets/images/hero-angus-burger.jpg',
+    image: '/assets/images/hero-angus-burger.jpg?v=2',
   },
   {
     id: 'wagyu-steak-plate',
@@ -343,13 +343,13 @@ export const OFFICIAL_FULL_MENU: OfficialMenuItem[] = [
   { id: 'wagyu-steak-plate', name: 'Wagyu Steak Plate', category: 'Signature Steaks', price: 599, priceDisplay: '₱599 / ₱999', bestseller: true, note: 'Regular / Large', image: '/assets/images/angus-ribeye-steak.jpg?v=2' },
 
   // BURGERS & SANDWICHES
-  { id: 'premium-cheese-burger', name: 'Premium Cheese Burger', category: 'Burgers & Sandwiches', price: 358, priceDisplay: '₱358', bestseller: true, image: '/assets/images/hero-angus-burger.jpg' },
-  { id: 'premium-bacon-cheese-burger', name: 'Premium Bacon Cheese Burger', category: 'Burgers & Sandwiches', price: 418, priceDisplay: '₱418', image: '/assets/images/hero-angus-burger.jpg' },
-  { id: 'premium-chili-carne-burger', name: 'Premium Chili Carne Burger', category: 'Burgers & Sandwiches', price: 443, priceDisplay: '₱443', image: '/assets/images/hero-angus-burger.jpg' },
-  { id: 'forkies-cheesesteak-sandwich', name: "Forkie's Cheesesteak Sandwich", category: 'Burgers & Sandwiches', price: 379, priceDisplay: '₱379', bestseller: true, image: '/assets/images/hero-angus-burger.jpg' },
+  { id: 'premium-cheese-burger', name: 'Premium Cheese Burger', category: 'Burgers & Sandwiches', price: 358, priceDisplay: '₱358', bestseller: true, image: '/assets/images/hero-angus-burger.jpg?v=2' },
+  { id: 'premium-bacon-cheese-burger', name: 'Premium Bacon Cheese Burger', category: 'Burgers & Sandwiches', price: 418, priceDisplay: '₱418', image: '/assets/images/hero-angus-burger.jpg?v=2' },
+  { id: 'premium-chili-carne-burger', name: 'Premium Chili Carne Burger', category: 'Burgers & Sandwiches', price: 443, priceDisplay: '₱443', image: '/assets/images/hero-angus-burger.jpg?v=2' },
+  { id: 'forkies-cheesesteak-sandwich', name: "Forkie's Cheesesteak Sandwich", category: 'Burgers & Sandwiches', price: 379, priceDisplay: '₱379', bestseller: true, image: '/assets/images/hero-angus-burger.jpg?v=2' },
   { id: 'colossal-chicken-sandwich', name: 'Colossal Chicken Sandwich', category: 'Burgers & Sandwiches', price: 357, priceDisplay: '₱357', bestseller: true, image: '/assets/images/rice-meal-chicken-strips.jpg' },
-  { id: 'angus-beef-hotdog-sandwich', name: 'Angus Beef Hotdog Sandwich', category: 'Burgers & Sandwiches', price: 373, priceDisplay: '₱373', image: '/assets/images/hero-angus-burger.jpg' },
-  { id: 'premium-breakfast-burger', name: 'Premium Breakfast Burger', category: 'Burgers & Sandwiches', price: 462, priceDisplay: '₱462', image: '/assets/images/hero-angus-burger.jpg' },
+  { id: 'angus-beef-hotdog-sandwich', name: 'Angus Beef Hotdog Sandwich', category: 'Burgers & Sandwiches', price: 373, priceDisplay: '₱373', image: '/assets/images/hero-angus-burger.jpg?v=2' },
+  { id: 'premium-breakfast-burger', name: 'Premium Breakfast Burger', category: 'Burgers & Sandwiches', price: 462, priceDisplay: '₱462', image: '/assets/images/hero-angus-burger.jpg?v=2' },
 
   // APPETIZERS — SHARING PLATES
   { id: 'pan-seared-dumplings', name: 'Pan-Seared Dumplings', category: 'Appetizers', subGroup: 'Sharing Plates', price: 189, priceDisplay: '₱189', bestseller: true, note: 'Golden pan-seared dumplings w/ scallions & soy-chili dip', image: '/assets/images/pan-seared-dumplings.jpg' },

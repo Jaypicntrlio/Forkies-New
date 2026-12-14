@@ -210,7 +210,7 @@ export function HeroBurgerStage({ onAddHeroBurger, onOpenDelivery }: HeroBurgerS
               <div className="relative mx-auto aspect-square w-full max-w-[440px] sm:mx-0">
                 {/* Single Bespoke Studio Hero Object — circular feathered mask eliminates any square edge */}
                 <img
-                  src="/assets/images/hero-angus-burger.jpg"
+                  src="/assets/images/hero-angus-burger.jpg?v=2"
                   alt="Forkie's Signature Heavy-Pan Angus Beef Cheese Burger"
                   className="hero-burger-mask h-full w-full select-none object-contain"
                   draggable={false}

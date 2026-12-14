@@ -312,7 +312,7 @@ export function MenuSection({ onAddMenuItem }: MenuSectionProps) {
                                         id: item.id,
                                         name: item.name,
                                         price: item.price,
-                                        image: item.image || '/assets/images/hero-angus-burger.jpg',
+                                        image: item.image || '/assets/images/hero-angus-burger.jpg?v=2',
                                       })
                                     }
                                     aria-label={`Add ${item.name} to Order Tray`}

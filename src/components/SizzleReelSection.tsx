@@ -81,11 +81,11 @@ export function SizzleReelSection() {
               muted
               loop
               playsInline
-              poster="/assets/videos/sizzle-reel-poster.jpg?v=3"
+              poster="/assets/videos/sizzle-reel-poster.jpg?v=4"
               className="h-full w-full object-cover"
             >
-              <source src="/assets/videos/forkies-sizzle-reel.webm?v=3" type="video/webm" />
-              <source src="/assets/videos/forkies-sizzle-reel.mp4?v=3" type="video/mp4" />
+              <source src="/assets/videos/forkies-sizzle-reel.webm?v=4" type="video/webm" />
+              <source src="/assets/videos/forkies-sizzle-reel.mp4?v=4" type="video/mp4" />
             </video>
 
             {/* Subtle top & bottom film HUD */}
