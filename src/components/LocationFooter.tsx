@@ -151,6 +151,9 @@ export function LocationFooter({ onOpenTray, visitorCount }: LocationFooterProps
             <a href="#full-menu" className="transition-colors hover:text-[#F5EFE6]">
               Full Menu
             </a>
+            <a href="#facebook-feed" className="transition-colors hover:text-[#F5EFE6]">
+              FB Photos
+            </a>
             <a href="#feedback" className="transition-colors hover:text-[#F5EFE6]">
               Reviews
             </a>

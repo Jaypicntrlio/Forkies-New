@@ -54,3 +54,12 @@ body {
   -webkit-text-stroke: 1.5px rgba(245, 239, 230, 0.07);
   color: transparent;
 }
+
+/* Hide scrollbars cleanly for swipeable editorial carousels */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

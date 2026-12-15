@@ -1,9 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { defineConfig, type Plugin } from 'vite';
+import { defineConfig, loadEnv, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
+import { fetchFacebookFeed } from './server/facebookFeed';
 
 interface StoredFeedback {
   id: string;
@@ -23,6 +24,7 @@ interface SiteData {
 }
 
 const DATA_FILE = path.resolve(__dirname, 'data/site-data.json');
+const FB_CACHE_FILE = path.resolve(__dirname, 'data/facebook-feed-cache.json');
 
 function readSiteData(): SiteData {
   try {
@@ -75,9 +77,22 @@ function sendJson(res: ServerResponse, status: number, payload: unknown): void {
   res.end(JSON.stringify(payload));
 }
 
-function createForkiesApiMiddleware() {
+function createForkiesApiMiddleware(mode: string) {
   return async (req: IncomingMessage, res: ServerResponse, next: () => void) => {
-    const urlPath = (req.url || '').split('?')[0];
+    const parsedUrl = new URL(req.url || '/', 'http://127.0.0.1');
+    const urlPath = parsedUrl.pathname;
+
+    if (urlPath === '/api/facebook-feed' && req.method === 'GET') {
+      const forceRefresh = parsedUrl.searchParams.get('refresh') === '1';
+      // Re-read .env / .env.local on request so adding FB credentials takes effect immediately without restart
+      const freshEnv = loadEnv(mode, process.cwd(), '');
+      const feed = await fetchFacebookFeed(
+        { ...process.env, ...freshEnv },
+        { forceRefresh, cacheFilePath: FB_CACHE_FILE }
+      );
+      sendJson(res, 200, feed);
+      return;
+    }
 
     if (urlPath === '/api/site-data' && req.method === 'GET') {
       sendJson(res, 200, readSiteData());
@@ -141,23 +156,25 @@ function createForkiesApiMiddleware() {
   };
 }
 
-function forkiesPersistencePlugin(): Plugin {
+function forkiesPersistencePlugin(mode: string): Plugin {
   return {
     name: 'forkies-visitor-feedback-api',
     configureServer(server) {
-      server.middlewares.use(createForkiesApiMiddleware());
+      server.middlewares.use(createForkiesApiMiddleware(mode));
     },
     configurePreviewServer(server) {
-      server.middlewares.use(createForkiesApiMiddleware());
+      server.middlewares.use(createForkiesApiMiddleware(mode));
     },
   };
 }
 
-export default defineConfig({
-  plugins: [react(), tailwindcss(), forkiesPersistencePlugin()],
-  server: {
-    host: '127.0.0.1',
-    port: 5173,
-    strictPort: true,
-  },
+export default defineConfig(({ mode }) => {
+  return {
+    plugins: [react(), tailwindcss(), forkiesPersistencePlugin(mode)],
+    server: {
+      host: '127.0.0.1',
+      port: 5173,
+      strictPort: true,
+    },
+  };
 });

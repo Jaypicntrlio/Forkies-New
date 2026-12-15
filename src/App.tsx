@@ -5,6 +5,7 @@ import { CraftStorySection } from './components/CraftStorySection';
 import { WingsShowcaseSection } from './components/WingsShowcaseSection';
 import { MenuSection } from './components/MenuSection';
 import { SizzleReelSection } from './components/SizzleReelSection';
+import { FacebookFeedSection } from './components/FacebookFeedSection';
 import {
   CustomerFeedbackSection,
   type NewFeedbackInput,
@@ -168,6 +169,7 @@ export default function App() {
         <WingsShowcaseSection onAddWings={handleAddWings} />
         <MenuSection onAddMenuItem={addItem} />
         <SizzleReelSection />
+        <FacebookFeedSection />
         <CustomerFeedbackSection
           reviews={reviews}
           visitorCount={visitorCount}
